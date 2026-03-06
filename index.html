@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>THCAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #080808; --bg2: #0f0f0f; --bg3: #141414;
+      --border: #222; --border2: #2e2b23;
+      --gold: #c9a84c; --gold2: #e8c97a; --gold-dim: #7a6330;
+      --text: #e8e4dc; --muted: #6b6560; --danger: #8b2f2f;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Montserrat', sans-serif; font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: 0.4;
+    }
+
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.6rem 3rem; border-bottom: 1px solid var(--border2);
+      position: sticky; top: 0; background: rgba(8,8,8,0.96);
+      backdrop-filter: blur(10px); z-index: 100; gap: 2rem;
+    }
+    .logo { display: flex; flex-direction: column; gap: 1px; }
+    .logo-name {
+      font-family: 'Cormorant Garamond', serif; font-size: 2rem;
+      font-weight: 700; letter-spacing: 0.25em; color: var(--gold); line-height: 1;
+    }
+    .gold-line { width: 40px; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); margin: 4px 0 0; }
+
+    nav { display: flex; gap: 0.2rem; margin-left: auto; }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.5rem 1.2rem; cursor: pointer; transition: color 0.2s; position: relative;
+    }
+    .nav-btn::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%) scaleX(0); width: 20px; height: 1px; background: var(--gold); transition: transform 0.2s; }
+    .nav-btn:hover, .nav-btn.active { color: var(--gold2); }
+    .nav-btn.active::after { transform: translateX(-50%) scaleX(1); }
+
+    main { padding: 2.5rem 3rem; max-width: 1400px; margin: 0 auto; }
+    .section { display: none; animation: fadeUp 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2.5rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--border2); }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 300; color: var(--gold2); letter-spacing: 0.05em; line-height: 1; }
+    .section-subtitle { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-top: 0.3rem; }
+
+    .two-col { display: grid; grid-template-columns: 360px 1fr; gap: 2rem; align-items: start; }
+
+    .form-card { background: var(--bg2); border: 1px solid var(--border2); padding: 1.8rem; }
+    .form-card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 1.4rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+    .form-group { margin-bottom: 1.1rem; }
+    label { display: block; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.4rem; }
+    input[type=text], input[type=number], select {
+      width: 100%; background: var(--bg3); border: 1px solid var(--border);
+      border-bottom-color: var(--border2); color: var(--text);
+      font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 300;
+      padding: 0.65rem 0.9rem; outline: none; transition: border-color 0.2s; border-radius: 1px;
+    }
+    input:focus, select:focus { border-color: var(--gold-dim); }
+    select option { background: var(--bg3); }
+
+    .btn-gold {
+      width: 100%; background: linear-gradient(135deg, #c9a84c, #a8853a);
+      color: #0a0804; border: none; font-family: 'Montserrat', sans-serif;
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.75rem; cursor: pointer; transition: opacity 0.2s, transform 0.15s; margin-top: 0.5rem;
+    }
+    .btn-gold:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .status-msg { font-size: 0.7rem; letter-spacing: 0.05em; padding: 0.5rem 0.8rem; margin-top: 0.8rem; border-radius: 1px; display: none; }
+    .status-msg.ok  { background: #0d1a05; color: #7ec04a; border: 1px solid #2a4010; display: block; }
+    .status-msg.err { background: #1a0505; color: #d47070; border: 1px solid #401010; display: block; }
+
+    /* CAR CARDS */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+    .car-card { background: var(--bg2); border: 1px solid var(--border); overflow: hidden; transition: border-color 0.2s, transform 0.2s; animation: fadeUp 0.3s ease; }
+    .car-card:hover { border-color: var(--gold-dim); transform: translateY(-3px); }
+    .car-img { width: 100%; height: 155px; object-fit: cover; display: block; cursor: pointer; transition: transform 0.3s; }
+    .car-img:hover { transform: scale(1.03); }
+    .car-img-ph {
+      width: 100%; height: 155px; background: linear-gradient(135deg, #111, #1a1a1a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+      gap: 0.5rem; cursor: pointer; transition: all 0.2s; border-bottom: 1px dashed var(--border2);
+    }
+    .car-img-ph:hover { background: #161616; color: var(--gold); border-color: var(--gold-dim); }
+    .car-body { padding: 1rem 1.1rem; }
+    .car-modelo { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--gold2); letter-spacing: 0.04em; }
+    .car-id { font-size: 0.62rem; letter-spacing: 0.15em; color: var(--muted); margin-top: 0.2rem; }
+    .car-actions { display: flex; gap: 0.5rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+
+    .btn-sm {
+      flex: 1; background: none; border: 1px solid var(--border2); color: var(--muted);
+      font-family: 'Montserrat', sans-serif; font-size: 0.6rem; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase; padding: 0.4rem;
+      cursor: pointer; transition: all 0.15s; border-radius: 1px;
+    }
+    .btn-sm:hover { border-color: var(--gold-dim); color: var(--gold); }
+    .btn-sm.del:hover { border-color: var(--danger); color: #d47070; }
+
+    /* PESSOAS */
+    .pessoa-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .pessoa-card { background: var(--bg2); border: 1px solid var(--border); padding: 1rem 1.2rem; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.2s; animation: fadeUp 0.25s ease; }
+    .pessoa-card:hover { border-color: var(--border2); }
+    .pessoa-nome { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--gold2); }
+    .pessoa-meta { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; margin-top: 2px; }
+    .pessoa-actions { display: flex; gap: 0.5rem; }
+
+    /* TELEFONES */
+    .telefone-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .telefone-card { background: var(--bg2); border: 1px solid var(--border); padding: 1rem 1.2rem; display: flex; align-items: center; justify-content: space-between; transition: border-color 0.2s; animation: fadeUp 0.25s ease; }
+    .telefone-card:hover { border-color: var(--border2); }
+    .telefone-numero { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 600; color: var(--gold2); letter-spacing: 0.05em; }
+    .telefone-dono { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.1em; margin-top: 3px; }
+    .telefone-actions { display: flex; gap: 0.5rem; }
+
+    /* ASSOCIAÇÕES */
+    .assoc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    .assoc-card { background: var(--bg2); border: 1px solid var(--border); padding: 1.2rem; display: flex; gap: 1rem; align-items: center; transition: border-color 0.2s; animation: fadeUp 0.25s ease; }
+    .assoc-card:hover { border-color: var(--border2); }
+    .assoc-img { width: 80px; height: 60px; object-fit: cover; flex-shrink: 0; background: var(--bg3); }
+    .assoc-info { flex: 1; }
+    .assoc-arrow { font-size: 0.7rem; color: var(--gold-dim); margin: 0 0.3rem; }
+    .assoc-names { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; color: var(--text); }
+    .assoc-ids { font-size: 0.62rem; color: var(--muted); margin-top: 3px; }
+
+    /* LOG */
+    .log-container { background: var(--bg2); border: 1px solid var(--border2); max-height: 600px; overflow-y: auto; }
+    .log-header-row { display: grid; grid-template-columns: 160px 110px 1fr 1fr; gap: 1rem; padding: 0.7rem 1.2rem; background: var(--bg3); border-bottom: 1px solid var(--border2); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dim); }
+    .log-row { display: grid; grid-template-columns: 160px 110px 1fr 1fr; gap: 1rem; padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); font-size: 0.75rem; animation: fadeUp 0.2s ease; transition: background 0.15s; }
+    .log-row:hover { background: var(--bg3); }
+    .log-time { color: var(--muted); font-size: 0.68rem; }
+    .log-entity { color: var(--gold); font-size: 0.7rem; letter-spacing: 0.08em; }
+    .log-before { color: #d47070; }
+    .log-after  { color: #7ec04a; }
+    .log-empty { padding: 3rem; text-align: center; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.1em; }
+
+    /* MODAIS */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 200; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--bg2); border: 1px solid var(--border2); padding: 2rem; width: 460px; animation: fadeUp 0.2s ease; }
+    .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--gold2); margin-bottom: 1.4rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border2); }
+    .modal-actions { display: flex; gap: 0.8rem; margin-top: 1rem; }
+    .modal-actions .btn-gold { flex: 1; }
+    .btn-cancel { flex: 1; background: none; border: 1px solid var(--border2); color: var(--muted); font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.75rem; cursor: pointer; transition: all 0.15s; }
+    .btn-cancel:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+    .img-preview-wrap { width: 100%; height: 160px; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; overflow: hidden; }
+    .img-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .img-preview-placeholder { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.1em; text-align: center; padding: 1rem; }
+
+    .hint { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.05em; margin-top: 0.4rem; line-height: 1.5; }
+    .hint a { color: var(--gold-dim); text-decoration: none; }
+    .hint a:hover { color: var(--gold); }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3; }
+    .empty-state p { font-size: 0.75rem; letter-spacing: 0.1em; }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-name">THCAR</span>
+    <div class="gold-line"></div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="setSection('carros', this)">Veículos</button>
+    <button class="nav-btn" onclick="setSection('pessoas', this)">Clientes</button>
+    <button class="nav-btn" onclick="setSection('telefones', this)">Telefones</button>
+    <button class="nav-btn" onclick="setSection('associacoes', this)">Associações</button>
+    <button class="nav-btn" onclick="setSection('log', this)">Log</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- VEÍCULOS -->
+  <section id="sec-carros" class="section active">
+    <div class="section-header">
+      <div><div class="section-title">Veículos</div><div class="section-subtitle">Gestão do estoque de veículos</div></div>
+    </div>
+    <div class="two-col">
+      <div class="form-card">
+        <div class="form-card-title">Novo Veículo</div>
+        <div class="form-group"><label>Modelo</label><input id="c-modelo" type="text" placeholder="Ex: Toyota Corolla 2023"/></div>
+        <div class="form-group">
+          <label>URL da Foto <span style="color:var(--gold-dim);font-size:0.55rem;">(opcional)</span></label>
+          <input id="c-foto" type="text" placeholder="https://..." oninput="previewNewCar()"/>
+          <div class="hint">Cole o link de qualquer imagem. <a href="https://www.google.com/imghp" target="_blank">Google Imagens</a> → botão direito → copiar endereço.</div>
+        </div>
+        <div class="img-preview-wrap" id="new-car-preview">
+          <div class="img-preview-placeholder">Prévia da foto aparece aqui</div>
+        </div>
+        <button class="btn-gold" onclick="createCarro()">Cadastrar Veículo</button>
+        <div id="c-status" class="status-msg"></div>
+      </div>
+      <div id="carros-grid" class="cards-grid"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="sec-pessoas" class="section">
+    <div class="section-header">
+      <div><div class="section-title">Clientes</div><div class="section-subtitle">Base de clientes cadastrados</div></div>
+    </div>
+    <div class="two-col">
+      <div class="form-card">
+        <div class="form-card-title">Novo Cliente</div>
+        <div class="form-group"><label>Nome Completo</label><input id="p-nome" type="text" placeholder="Ex: Carlos Mendes"/></div>
+        <button class="btn-gold" onclick="createPessoa()">Cadastrar Cliente</button>
+        <div id="p-status" class="status-msg"></div>
+      </div>
+      <div id="pessoas-list" class="pessoa-list"></div>
+    </div>
+  </section>
+
+  <!-- TELEFONES -->
+  <section id="sec-telefones" class="section">
+    <div class="section-header">
+      <div><div class="section-title">Telefones</div><div class="section-subtitle">Contatos vinculados aos clientes</div></div>
+    </div>
+    <div class="two-col">
+      <div class="form-card">
+        <div class="form-card-title">Novo Telefone</div>
+        <div class="form-group">
+          <label>Cliente</label>
+          <select id="t-pessoa"><option value="">Selecione o cliente...</option></select>
+        </div>
+        <div class="form-group">
+          <label>Número</label>
+          <input id="t-numero" type="text" placeholder="Ex: (19) 99999-9999"/>
+        </div>
+        <button class="btn-gold" onclick="createTelefone()">Cadastrar Telefone</button>
+        <div id="t-status" class="status-msg"></div>
+      </div>
+      <div id="telefone-list" class="telefone-list"></div>
+    </div>
+  </section>
+
+  <!-- ASSOCIAÇÕES -->
+  <section id="sec-associacoes" class="section">
+    <div class="section-header">
+      <div><div class="section-title">Associações</div><div class="section-subtitle">Clientes vinculados a veículos</div></div>
+    </div>
+    <div class="two-col">
+      <div class="form-card">
+        <div class="form-card-title">Nova Associação</div>
+        <div class="form-group"><label>Cliente</label><select id="a-pessoa"><option value="">Selecione...</option></select></div>
+        <div class="form-group"><label>Veículo</label><select id="a-carro"><option value="">Selecione...</option></select></div>
+        <button class="btn-gold" onclick="createAssociacao()">Vincular</button>
+        <div id="a-status" class="status-msg"></div>
+      </div>
+      <div id="assoc-grid" class="assoc-grid"></div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section id="sec-log" class="section">
+    <div class="section-header">
+      <div><div class="section-title">Log de Alterações</div><div class="section-subtitle">Histórico de edições com antes e depois</div></div>
+      <button class="btn-sm" onclick="clearLog()" style="width:auto;padding:0.4rem 1.2rem;flex:none;">Limpar Log</button>
+    </div>
+    <div class="log-container">
+      <div class="log-header-row"><span>Data / Hora</span><span>Entidade</span><span>Antes</span><span>Depois</span></div>
+      <div id="log-body"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL EDITAR CARRO -->
+<div class="modal-overlay" id="modal-carro">
+  <div class="modal">
+    <div class="modal-title">Editar Veículo</div>
+    <input type="hidden" id="edit-carro-id"/>
+    <input type="hidden" id="edit-carro-old"/>
+    <div class="form-group"><label>Modelo</label><input id="edit-carro-modelo" type="text"/></div>
+    <div class="form-group">
+      <label>URL da Foto</label>
+      <input id="edit-carro-foto" type="text" placeholder="https://..." oninput="previewEditCar()"/>
+    </div>
+    <div class="img-preview-wrap" id="edit-car-preview">
+      <div class="img-preview-placeholder">Prévia da foto</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-carro')">Cancelar</button>
+      <button class="btn-gold" onclick="saveEditCarro()">Salvar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR PESSOA -->
+<div class="modal-overlay" id="modal-pessoa">
+  <div class="modal">
+    <div class="modal-title">Editar Cliente</div>
+    <input type="hidden" id="edit-pessoa-id"/>
+    <input type="hidden" id="edit-pessoa-old"/>
+    <div class="form-group"><label>Nome</label><input id="edit-pessoa-nome" type="text"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-pessoa')">Cancelar</button>
+      <button class="btn-gold" onclick="saveEditPessoa()">Salvar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR TELEFONE -->
+<div class="modal-overlay" id="modal-telefone">
+  <div class="modal">
+    <div class="modal-title">Editar Telefone</div>
+    <input type="hidden" id="edit-tel-id"/>
+    <input type="hidden" id="edit-tel-old"/>
+    <div class="form-group"><label>Número</label><input id="edit-tel-numero" type="text" placeholder="(19) 99999-9999"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-telefone')">Cancelar</button>
+      <button class="btn-gold" onclick="saveEditTelefone()">Salvar Alteração</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:3000';
+
+// ── IMAGENS ──────────────────────────────────────────────
+function getImages() { try { return JSON.parse(localStorage.getItem('car_images') || '{}'); } catch { return {}; } }
+function setImage(carroId, url) {
+  const imgs = getImages();
+  if (url) imgs[carroId] = url; else delete imgs[carroId];
+  localStorage.setItem('car_images', JSON.stringify(imgs));
+}
+function getImage(carroId) { return getImages()[carroId] || null; }
+
+function previewNewCar() {
+  const url = document.getElementById('c-foto').value.trim();
+  const wrap = document.getElementById('new-car-preview');
+  if (url) wrap.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='<div class=img-preview-placeholder>URL inválida</div>'"/>`;
+  else wrap.innerHTML = '<div class="img-preview-placeholder">Prévia da foto aparece aqui</div>';
+}
+function previewEditCar() {
+  const url = document.getElementById('edit-carro-foto').value.trim();
+  const wrap = document.getElementById('edit-car-preview');
+  if (url) wrap.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='<div class=img-preview-placeholder>URL inválida</div>'"/>`;
+  else wrap.innerHTML = '<div class="img-preview-placeholder">Prévia da foto</div>';
+}
+
+// ── LOG ──────────────────────────────────────────────────
+function getLog() { try { return JSON.parse(localStorage.getItem('audit_log') || '[]'); } catch { return []; } }
+function addLog(entidade, antes, depois) {
+  const log = getLog();
+  log.unshift({ time: new Date().toLocaleString('pt-BR'), entidade, antes, depois });
+  localStorage.setItem('audit_log', JSON.stringify(log.slice(0, 300)));
+}
+function renderLog() {
+  const log = getLog();
+  const body = document.getElementById('log-body');
+  if (!log.length) { body.innerHTML = '<div class="log-empty">Nenhuma alteração registrada.</div>'; return; }
+  body.innerHTML = log.map(l => `
+    <div class="log-row">
+      <span class="log-time">${l.time}</span>
+      <span class="log-entity">${l.entidade}</span>
+      <span class="log-before">${l.antes}</span>
+      <span class="log-after">${l.depois}</span>
+    </div>`).join('');
+}
+function clearLog() { localStorage.removeItem('audit_log'); renderLog(); }
+
+// ── NAV ──────────────────────────────────────────────────
+function setSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'carros')      loadCarros();
+  if (name === 'pessoas')     loadPessoas();
+  if (name === 'telefones')   { loadTelefones(); loadPessoasSelect('t-pessoa'); }
+  if (name === 'associacoes') { loadAssociacoes(); loadSelects(); }
+  if (name === 'log')         renderLog();
+}
+
+function showStatus(id, msg, ok) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.className = 'status-msg ' + (ok ? 'ok' : 'err');
+  setTimeout(() => el.className = 'status-msg', 3500);
+}
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── CARROS ───────────────────────────────────────────────
+async function loadCarros() {
+  const res = await fetch(API + '/carros');
+  const carros = await res.json();
+  const grid = document.getElementById('carros-grid');
+  if (!carros.length) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🚗</div><p>Nenhum veículo cadastrado.</p></div>`; return; }
+  grid.innerHTML = carros.map(c => {
+    const foto = getImage(c.id);
+    const imgHtml = foto
+      ? `<img class="car-img" src="${foto}" alt="${c.modelo}" onclick="openEditCarro(${c.id},'${c.modelo.replace(/'/g,"\\'")}','${foto}')" title="Clique para editar"/>`
+      : `<div class="car-img-ph" onclick="openEditCarro(${c.id},'${c.modelo.replace(/'/g,"\\'")}','')">
+           <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 9l1.5-4.5h15L21 9M3 9v7a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1V9M3 9h18"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>
+           Adicionar Foto
+         </div>`;
+    return `
+      <div class="car-card" id="card-carro-${c.id}">
+        ${imgHtml}
+        <div class="car-body">
+          <div class="car-modelo" id="car-modelo-${c.id}">${c.modelo}</div>
+          <div class="car-id">Veículo #${c.id}</div>
+          <div class="car-actions">
+            <button class="btn-sm" onclick="openEditCarro(${c.id},'${c.modelo.replace(/'/g,"\\'")}','${foto||''}')">Editar</button>
+            <button class="btn-sm del" onclick="deleteCarro(${c.id},'${c.modelo.replace(/'/g,"\\'")}')">Excluir</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function createCarro() {
+  const modelo = document.getElementById('c-modelo').value.trim();
+  const foto   = document.getElementById('c-foto').value.trim();
+  if (!modelo) return showStatus('c-status', 'Informe o modelo.', false);
+  const res = await fetch(API + '/carros', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo }) });
+  if (res.ok) {
+    const novo = await res.json();
+    if (foto) setImage(novo.id, foto);
+    showStatus('c-status', 'Veículo cadastrado.', true);
+    document.getElementById('c-modelo').value = '';
+    document.getElementById('c-foto').value = '';
+    document.getElementById('new-car-preview').innerHTML = '<div class="img-preview-placeholder">Prévia da foto aparece aqui</div>';
+    loadCarros();
+  } else showStatus('c-status', 'Erro ao cadastrar.', false);
+}
+
+function openEditCarro(id, modelo, foto) {
+  document.getElementById('edit-carro-id').value = id;
+  document.getElementById('edit-carro-old').value = modelo;
+  document.getElementById('edit-carro-modelo').value = modelo;
+  document.getElementById('edit-carro-foto').value = foto || '';
+  const wrap = document.getElementById('edit-car-preview');
+  wrap.innerHTML = foto ? `<img src="${foto}" onerror="this.parentElement.innerHTML='<div class=img-preview-placeholder>URL inválida</div>'"/>` : '<div class="img-preview-placeholder">Prévia da foto</div>';
+  openModal('modal-carro');
+}
+
+async function saveEditCarro() {
+  const id   = document.getElementById('edit-carro-id').value;
+  const old  = document.getElementById('edit-carro-old').value;
+  const novo = document.getElementById('edit-carro-modelo').value.trim();
+  const foto = document.getElementById('edit-carro-foto').value.trim();
+  if (!novo) return;
+  const res = await fetch(API + '/carros/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: novo }) });
+  if (res.ok) {
+    setImage(id, foto);
+    if (old !== novo) addLog('Veículo #' + id, old, novo);
+    closeModal('modal-carro'); loadCarros();
+  }
+}
+
+async function deleteCarro(id, modelo) {
+  if (!confirm(`Excluir "${modelo}"?`)) return;
+  await fetch(API + '/carros/' + id, { method: 'DELETE' });
+  setImage(id, null); loadCarros();
+}
+
+// ── PESSOAS ──────────────────────────────────────────────
+async function loadPessoas() {
+  const res = await fetch(API + '/pessoas');
+  const pessoas = await res.json();
+  const list = document.getElementById('pessoas-list');
+  if (!pessoas.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><p>Nenhum cliente cadastrado.</p></div>`; return; }
+  list.innerHTML = pessoas.map(p => `
+    <div class="pessoa-card" id="card-pessoa-${p.id}">
+      <div>
+        <div class="pessoa-nome" id="pessoa-nome-${p.id}">${p.nome}</div>
+        <div class="pessoa-meta">Cliente #${p.id}</div>
+      </div>
+      <div class="pessoa-actions">
+        <button class="btn-sm" onclick="openEditPessoa(${p.id},'${p.nome.replace(/'/g,"\\'")}')">Editar</button>
+        <button class="btn-sm del" onclick="deletePessoa(${p.id},'${p.nome.replace(/'/g,"\\'")}')">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+async function createPessoa() {
+  const nome = document.getElementById('p-nome').value.trim();
+  if (!nome) return showStatus('p-status', 'Informe o nome.', false);
+  const res = await fetch(API + '/pessoas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome }) });
+  if (res.ok) { showStatus('p-status', 'Cliente cadastrado.', true); document.getElementById('p-nome').value = ''; loadPessoas(); }
+  else showStatus('p-status', 'Erro ao cadastrar.', false);
+}
+
+function openEditPessoa(id, nome) {
+  document.getElementById('edit-pessoa-id').value = id;
+  document.getElementById('edit-pessoa-old').value = nome;
+  document.getElementById('edit-pessoa-nome').value = nome;
+  openModal('modal-pessoa');
+}
+
+async function saveEditPessoa() {
+  const id   = document.getElementById('edit-pessoa-id').value;
+  const old  = document.getElementById('edit-pessoa-old').value;
+  const novo = document.getElementById('edit-pessoa-nome').value.trim();
+  if (!novo) return;
+  const res = await fetch(API + '/pessoas/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: novo }) });
+  if (res.ok) { if (old !== novo) addLog('Cliente #' + id, old, novo); closeModal('modal-pessoa'); loadPessoas(); }
+}
+
+async function deletePessoa(id, nome) {
+  if (!confirm(`Excluir "${nome}"?`)) return;
+  await fetch(API + '/pessoas/' + id, { method: 'DELETE' });
+  loadPessoas();
+}
+
+// ── TELEFONES ────────────────────────────────────────────
+async function loadPessoasSelect(selectId) {
+  const res = await fetch(API + '/pessoas');
+  const pessoas = await res.json();
+  document.getElementById(selectId).innerHTML =
+    `<option value="">Selecione o cliente...</option>` +
+    pessoas.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+}
+
+async function loadTelefones() {
+  const res = await fetch(API + '/telefones');
+  const telefones = await res.json();
+  const list = document.getElementById('telefone-list');
+  if (!telefones.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">📞</div><p>Nenhum telefone cadastrado.</p></div>`; return; }
+  list.innerHTML = telefones.map(t => `
+    <div class="telefone-card">
+      <div>
+        <div class="telefone-numero">${t.numero}</div>
+        <div class="telefone-dono">${t.pessoa?.nome || ''} · Telefone #${t.id}</div>
+      </div>
+      <div class="telefone-actions">
+        <button class="btn-sm" onclick="openEditTelefone(${t.id},'${t.numero.replace(/'/g,"\\'")}')">Editar</button>
+        <button class="btn-sm del" onclick="deleteTelefone(${t.id})">Excluir</button>
+      </div>
+    </div>`).join('');
+}
+
+async function createTelefone() {
+  const pessoaId = document.getElementById('t-pessoa').value;
+  const numero   = document.getElementById('t-numero').value.trim();
+  if (!pessoaId) return showStatus('t-status', 'Selecione o cliente.', false);
+  if (!numero)   return showStatus('t-status', 'Informe o número.', false);
+  const res = await fetch(API + '/telefones', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ numero, pessoaId: Number(pessoaId) })
+  });
+  if (res.ok) {
+    showStatus('t-status', 'Telefone cadastrado.', true);
+    document.getElementById('t-numero').value = '';
+    loadTelefones();
+  } else showStatus('t-status', 'Erro ao cadastrar.', false);
+}
+
+function openEditTelefone(id, numero) {
+  document.getElementById('edit-tel-id').value = id;
+  document.getElementById('edit-tel-old').value = numero;
+  document.getElementById('edit-tel-numero').value = numero;
+  openModal('modal-telefone');
+}
+
+async function saveEditTelefone() {
+  const id   = document.getElementById('edit-tel-id').value;
+  const old  = document.getElementById('edit-tel-old').value;
+  const novo = document.getElementById('edit-tel-numero').value.trim();
+  if (!novo) return;
+  const res = await fetch(API + '/telefones/' + id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ numero: novo })
+  });
+  if (res.ok) {
+    if (old !== novo) addLog('Telefone #' + id, old, novo);
+    closeModal('modal-telefone'); loadTelefones();
+  }
+}
+
+async function deleteTelefone(id) {
+  if (!confirm('Excluir este telefone?')) return;
+  await fetch(API + '/telefones/' + id, { method: 'DELETE' });
+  loadTelefones();
+}
+
+// ── ASSOCIAÇÕES ──────────────────────────────────────────
+async function loadSelects() {
+  const [pR, cR] = await Promise.all([fetch(API + '/pessoas'), fetch(API + '/carros')]);
+  const pessoas = await pR.json(); const carros = await cR.json();
+  document.getElementById('a-pessoa').innerHTML = pessoas.map(p => `<option value="${p.id}">${p.nome}</option>`).join('');
+  document.getElementById('a-carro').innerHTML  = carros.map(c  => `<option value="${c.id}">${c.modelo}</option>`).join('');
+}
+
+async function loadAssociacoes() {
+  const res = await fetch(API + '/associacoes');
+  const assocs = await res.json();
+  const grid = document.getElementById('assoc-grid');
+  if (!assocs.length) { grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔗</div><p>Nenhuma associação registrada.</p></div>`; return; }
+  grid.innerHTML = assocs.map(a => {
+    const foto = getImage(a.carroId);
+    const imgHtml = foto
+      ? `<img class="assoc-img" src="${foto}" alt="${a.carro?.modelo}"/>`
+      : `<div style="width:80px;height:60px;background:var(--bg3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.55rem;color:var(--muted);text-align:center;">sem<br/>foto</div>`;
+    return `
+      <div class="assoc-card">
+        ${imgHtml}
+        <div class="assoc-info">
+          <div class="assoc-names">${a.pessoa?.nome}<span class="assoc-arrow"> → </span>${a.carro?.modelo}</div>
+          <div class="assoc-ids">Cliente #${a.pessoaId} · Veículo #${a.carroId}</div>
+          <button class="btn-sm del" style="margin-top:0.5rem;flex:none;padding:0.35rem 0.8rem;" onclick="deleteAssoc(${a.id})">Desvincular</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function createAssociacao() {
+  const pessoaId = document.getElementById('a-pessoa').value;
+  const carroId  = document.getElementById('a-carro').value;
+  if (!pessoaId || !carroId) return showStatus('a-status', 'Selecione cliente e veículo.', false);
+  const res = await fetch(API + '/associacoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pessoaId: Number(pessoaId), carroId: Number(carroId) }) });
+  if (res.ok) { showStatus('a-status', 'Vinculado com sucesso.', true); loadAssociacoes(); }
+  else showStatus('a-status', 'Erro ou vínculo já existe.', false);
+}
+
+async function deleteAssoc(id) {
+  await fetch(API + '/associacoes/' + id, { method: 'DELETE' });
+  loadAssociacoes();
+}
+
+// INIT
+loadCarros();
+</script>
+</body>
+</html>
